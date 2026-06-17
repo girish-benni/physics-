@@ -1,8 +1,7 @@
-
 import React, { useState, useMemo } from 'react';
 import { InputWithUnit } from '../ui/InputWithUnit';
 import { ResultCard } from '../ui/ResultCard';
-import { GeminiFeature } from '../ui/GeminiFeature';
+import { GeminiInsightSection } from '../ui/GeminiInsightSection';
 import { formatResult } from '../../utils/formatters';
 
 export const ViscosityCalculator: React.FC = () => {
@@ -41,10 +40,11 @@ export const ViscosityCalculator: React.FC = () => {
         <ResultCard label="Kinematic Viscosity (ν)" value={formatResult(kinematicViscosity, 'm²/s')} />
       </div>
 
-      <div className="space-y-4">
-        <GeminiFeature buttonText="Explain Viscosity" prompt={conceptPrompt} />
-        {analysisPrompt && <GeminiFeature buttonText="Analyze My Result" prompt={analysisPrompt} />}
-      </div>
+      <GeminiInsightSection
+        conceptButtonText="Explain Viscosity"
+        conceptPrompt={conceptPrompt}
+        analysisPrompt={analysisPrompt}
+      />
     </div>
   );
 };

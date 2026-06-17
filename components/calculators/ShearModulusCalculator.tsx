@@ -1,23 +1,15 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { InputWithUnit } from '../ui/InputWithUnit';
 import { ResultCard } from '../ui/ResultCard';
-import { GeminiFeature } from '../ui/GeminiFeature';
+import { GeminiInsightSection } from '../ui/GeminiInsightSection';
 import { formatResult } from '../../utils/formatters';
+import { useCalculator } from '../../hooks/useCalculator';
 
 export const ShearModulusCalculator: React.FC = () => {
-  const [inputs, setInputs] = useState({
-    shearForce: 0,
-    area: 0,
-    height: 0,
-    deformation: 0,
-    shearModulus: 0,
-  });
-
-  const [target, setTarget] = useState('shearModulus');
-
-  const handleInputChange = (field: keyof typeof inputs, value: number) => {
-    setInputs(prev => ({ ...prev, [field]: value }));
-  };
+  const { inputs, target, setTarget, handleInputChange, isCalculating, isInput } = useCalculator(
+    { shearForce: 0, area: 0, height: 0, deformation: 0, shearModulus: 0 },
+    'shearModulus',
+  );
 
   const { shearStress, shearStrain, shearModulus, shearForce, area, height, deformation } = useMemo(() => {
     const { shearForce, area, height, deformation, shearModulus } = inputs;
@@ -48,10 +40,9 @@ export const ShearModulusCalculator: React.FC = () => {
                 newStrain = newDX / height;
             } else newDX = 0;
         }
-    } catch(e) {
+    } catch {
         // ignore calculation errors from invalid inputs
     }
-
 
     return {
       shearStress: newStress,
@@ -66,9 +57,6 @@ export const ShearModulusCalculator: React.FC = () => {
 
   const conceptPrompt = `Explain Shear Modulus (Modulus of Rigidity, G) in simple terms. What does it measure and how does it differ from Young's Modulus? Provide a real-world example, like twisting a metal rod or pushing the top of a book sideways. Use markdown for formatting.`;
   const analysisPrompt = shearModulus > 0 ? `The calculated Shear Modulus is ${formatResult(shearModulus, 'Pa')}. Compare this to steel (~80 GPa) and rubber (~0.001 GPa). What does this value imply about the material's rigidity and its resistance to shape distortion?` : '';
-
-  const isCalculating = (field: string) => target === field;
-  const isInput = (field: string) => target !== field;
 
   return (
     <div className="space-y-6 pt-6">
@@ -86,10 +74,11 @@ export const ShearModulusCalculator: React.FC = () => {
         <ResultCard label="Shear Modulus (G)" value={formatResult(shearModulus, 'Pa')} isPrimary={isCalculating('shearModulus')} />
       </div>
 
-      <div className="space-y-4">
-        <GeminiFeature buttonText="Explain Shear Modulus" prompt={conceptPrompt} />
-        {analysisPrompt && <GeminiFeature buttonText="Analyze My Result" prompt={analysisPrompt} />}
-      </div>
+      <GeminiInsightSection
+        conceptButtonText="Explain Shear Modulus"
+        conceptPrompt={conceptPrompt}
+        analysisPrompt={analysisPrompt}
+      />
     </div>
   );
 };

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import type { UnitOption } from '../../types';
-import { formatResult } from '../../utils/formatters';
+import { getUnitFactor } from '../../utils/formatters';
 
 interface InputWithUnitProps {
   label: string;
@@ -26,9 +26,7 @@ export const InputWithUnit: React.FC<InputWithUnitProps> = ({ label, units, onCh
 
   useEffect(() => {
     if (!isInput && value !== undefined) {
-      // Fix: Use a type-safe way to get the conversion factor.
-      const unitDef = units[selectedUnit];
-      const factor = typeof unitDef === 'number' ? unitDef : unitDef.factor;
+      const factor = getUnitFactor(units[selectedUnit]);
       const displayValue = value / factor;
       setInputValue(displayValue.toPrecision(5));
     }
@@ -39,10 +37,7 @@ export const InputWithUnit: React.FC<InputWithUnitProps> = ({ label, units, onCh
     setInputValue(rawValue);
     const numValue = parseFloat(rawValue);
     if (!isNaN(numValue)) {
-      // Fix: Use a type-safe way to get the conversion factor.
-      const unitDef = units[selectedUnit];
-      const factor = typeof unitDef === 'number' ? unitDef : unitDef.factor;
-      onChange(numValue * factor);
+      onChange(numValue * getUnitFactor(units[selectedUnit]));
     } else {
       onChange(0);
     }
@@ -53,20 +48,15 @@ export const InputWithUnit: React.FC<InputWithUnitProps> = ({ label, units, onCh
     setSelectedUnit(newUnit);
     const numValue = parseFloat(inputValue);
     if (!isNaN(numValue)) {
-      // Fix: Use a type-safe way to get the conversion factor.
-      const unitDef = units[newUnit];
-      const factor = typeof unitDef === 'number' ? unitDef : unitDef.factor;
-      onChange(numValue * factor);
+      onChange(numValue * getUnitFactor(units[newUnit]));
     } else {
         onChange(0);
     }
   };
   
-  // Fix: The original `typeof val === 'object'` check was not specific enough for TypeScript to infer the type as UnitOption.
-  // By checking for `typeof val === 'number'`, we ensure the else branch correctly infers `val` as `UnitOption`.
   const formattedUnits = Object.entries(units).map(([key, val]) => ({
       key,
-      label: typeof val === 'number' ? key : val.label,
+      label: typeof val === 'number' ? key : (val as UnitOption).label,
   }));
 
   return (

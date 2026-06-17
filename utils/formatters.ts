@@ -1,3 +1,7 @@
+import type { UnitOption } from '../types';
+
+export const getUnitFactor = (unitDef: number | UnitOption): number =>
+  typeof unitDef === 'number' ? unitDef : unitDef.factor;
 
 export const formatResult = (value: number | null | undefined, unit: string): string => {
   if (value === null || value === undefined || isNaN(value) || !isFinite(value)) {

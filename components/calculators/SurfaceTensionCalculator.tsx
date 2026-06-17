@@ -1,8 +1,7 @@
-
 import React, { useState, useMemo } from 'react';
 import { InputWithUnit } from '../ui/InputWithUnit';
 import { ResultCard } from '../ui/ResultCard';
-import { GeminiFeature } from '../ui/GeminiFeature';
+import { GeminiInsightSection } from '../ui/GeminiInsightSection';
 import { formatResult } from '../../utils/formatters';
 
 export const SurfaceTensionCalculator: React.FC = () => {
@@ -37,10 +36,11 @@ export const SurfaceTensionCalculator: React.FC = () => {
             </p>
         </div>
 
-      <div className="space-y-4">
-        <GeminiFeature buttonText="Explain Surface Tension" prompt={conceptPrompt} />
-        {analysisPrompt && <GeminiFeature buttonText="Analyze My Result" prompt={analysisPrompt} />}
-      </div>
+      <GeminiInsightSection
+        conceptButtonText="Explain Surface Tension"
+        conceptPrompt={conceptPrompt}
+        analysisPrompt={analysisPrompt}
+      />
     </div>
   );
 };

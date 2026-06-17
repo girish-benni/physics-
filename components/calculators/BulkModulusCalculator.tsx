@@ -1,23 +1,15 @@
-
-import React, { useState, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { InputWithUnit } from '../ui/InputWithUnit';
 import { ResultCard } from '../ui/ResultCard';
-import { GeminiFeature } from '../ui/GeminiFeature';
+import { GeminiInsightSection } from '../ui/GeminiInsightSection';
 import { formatResult } from '../../utils/formatters';
+import { useCalculator } from '../../hooks/useCalculator';
 
 export const BulkModulusCalculator: React.FC = () => {
-  const [inputs, setInputs] = useState({
-    pressureChange: 0,
-    initialVolume: 0,
-    changeInVolume: 0,
-    bulkModulus: 0,
-  });
-
-  const [target, setTarget] = useState('bulkModulus');
-
-  const handleInputChange = (field: keyof typeof inputs, value: number) => {
-    setInputs(prev => ({ ...prev, [field]: value }));
-  };
+  const { inputs, target, setTarget, handleInputChange, isCalculating, isInput } = useCalculator(
+    { pressureChange: 0, initialVolume: 0, changeInVolume: 0, bulkModulus: 0 },
+    'bulkModulus',
+  );
 
   const { bulkModulus, pressureChange, initialVolume, changeInVolume, volumetricStrain } = useMemo(() => {
     const { pressureChange, initialVolume, changeInVolume, bulkModulus } = inputs;
@@ -29,7 +21,6 @@ export const BulkModulusCalculator: React.FC = () => {
 
     if (initialVolume > 0) newVolumetricStrain = changeInVolume / initialVolume;
     
-    // We use absolute value for strain in calculation for simplicity, as pressure increase implies volume decrease.
     const absVolumetricStrain = newVolumetricStrain !== null ? Math.abs(newVolumetricStrain) : null;
 
     try {
@@ -44,12 +35,11 @@ export const BulkModulusCalculator: React.FC = () => {
         } else if (target === 'changeInVolume') {
             if (bulkModulus > 0 && pressureChange !== 0 && initialVolume > 0) {
                 newDV = (Math.abs(pressureChange) / bulkModulus) * initialVolume;
-                // Reflect volume decrease for pressure increase and vice versa
                 newDV = pressureChange > 0 ? -newDV : newDV;
                 newVolumetricStrain = newDV / initialVolume;
             } else newDV = 0;
         }
-    } catch(e) {
+    } catch {
         // ignore calculation errors from invalid inputs
     }
 
@@ -64,9 +54,6 @@ export const BulkModulusCalculator: React.FC = () => {
 
   const conceptPrompt = `Explain Bulk Modulus (K) in simple terms. What does it measure and how does it relate to a material's compressibility? Provide a real-world example, comparing a material with a high bulk modulus (like steel) to one with a low bulk modulus (like water or air). Use markdown for formatting.`;
   const analysisPrompt = bulkModulus > 0 ? `The calculated Bulk Modulus is ${formatResult(bulkModulus, 'Pa')}. What does this value indicate about the material's compressibility? Compare it to the bulk modulus of water (~2.2 GPa) and steel (~160 GPa). What state of matter (solid, liquid, gas) is this material likely to be in?` : '';
-
-  const isCalculating = (field: string) => target === field;
-  const isInput = (field: string) => target !== field;
 
   return (
     <div className="space-y-6">
@@ -87,10 +74,11 @@ export const BulkModulusCalculator: React.FC = () => {
             </p>
         </div>
 
-      <div className="space-y-4">
-        <GeminiFeature buttonText="Explain Bulk Modulus" prompt={conceptPrompt} />
-        {analysisPrompt && <GeminiFeature buttonText="Analyze My Result" prompt={analysisPrompt} />}
-      </div>
+      <GeminiInsightSection
+        conceptButtonText="Explain Bulk Modulus"
+        conceptPrompt={conceptPrompt}
+        analysisPrompt={analysisPrompt}
+      />
     </div>
   );
 };

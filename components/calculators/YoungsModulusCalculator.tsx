@@ -1,30 +1,22 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { InputWithUnit } from '../ui/InputWithUnit';
 import { ResultCard } from '../ui/ResultCard';
-import { GeminiFeature } from '../ui/GeminiFeature';
+import { GeminiInsightSection } from '../ui/GeminiInsightSection';
 import { formatResult } from '../../utils/formatters';
 import { YOUNGS_MODULUS_MATERIALS } from '../../constants';
+import { useCalculator } from '../../hooks/useCalculator';
 
 export const YoungsModulusCalculator: React.FC = () => {
-  const [inputs, setInputs] = useState({
-    force: 0,
-    area: 0,
-    initialLength: 0,
-    deltaLength: 0,
-    youngsModulus: 0,
-  });
-
-  const [target, setTarget] = useState('youngsModulus');
-
-  const handleInputChange = (field: keyof typeof inputs, value: number) => {
-    setInputs(prev => ({ ...prev, [field]: value }));
-  };
+  const { inputs, target, setTarget, handleInputChange, isCalculating, isInput } = useCalculator(
+    { force: 0, area: 0, initialLength: 0, deltaLength: 0, youngsModulus: 0 },
+    'youngsModulus',
+  );
 
   const handleMaterialChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const selectedModulus = parseFloat(e.target.value);
     if(selectedModulus > 0) {
-        handleInputChange('youngsModulus', selectedModulus * 1e9); // convert GPa to Pa
-        setTarget('deltaLength'); // A common use case
+        handleInputChange('youngsModulus', selectedModulus * 1e9);
+        setTarget('deltaLength');
     }
   }
 
@@ -57,10 +49,9 @@ export const YoungsModulusCalculator: React.FC = () => {
                 newStrain = newDL / initialLength;
             } else newDL = 0;
         }
-    } catch(e) {
+    } catch {
         // ignore calculation errors from invalid inputs
     }
-
 
     return {
       stress: newStress,
@@ -75,9 +66,6 @@ export const YoungsModulusCalculator: React.FC = () => {
 
   const conceptPrompt = `Explain Young's Modulus (Elasticity) in simple terms. What does it measure? Provide a real-world example, like for steel vs. rubber. Use markdown for formatting.`;
   const analysisPrompt = youngsModulus > 0 ? `The calculated Young's Modulus is ${formatResult(youngsModulus, 'Pa')}. What kind of material might this be? What does this value imply about the material's stiffness and behavior under load?` : '';
-
-  const isCalculating = (field: string) => target === field;
-  const isInput = (field: string) => target !== field;
 
   return (
     <div className="space-y-6 pt-6">
@@ -106,10 +94,11 @@ export const YoungsModulusCalculator: React.FC = () => {
         <ResultCard label="Young's Modulus (E)" value={formatResult(youngsModulus, 'Pa')} isPrimary={isCalculating('youngsModulus')} />
       </div>
 
-      <div className="space-y-4">
-        <GeminiFeature buttonText="Explain Young's Modulus" prompt={conceptPrompt} />
-        {analysisPrompt && <GeminiFeature buttonText="Analyze My Result" prompt={analysisPrompt} />}
-      </div>
+      <GeminiInsightSection
+        conceptButtonText="Explain Young's Modulus"
+        conceptPrompt={conceptPrompt}
+        analysisPrompt={analysisPrompt}
+      />
     </div>
   );
 };
