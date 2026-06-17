@@ -1,0 +1,5 @@
+{
+  "name": "Solve the Matter: Physics",
+  "description": "An interactive calculator to explore the mathematics behind physics concepts like Elasticity, Surface Tension, and Viscosity, enhanced with AI-powered explanations from Gemini.",
+  "requestFramePermissions": []
+}
